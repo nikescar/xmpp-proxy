@@ -9,9 +9,9 @@
 </h1>
 
 <p align="center">
-  <a href="https://ci.moparisthe.best/job/moparisthebest/job/xmpp-proxy/job/master/"><img src="https://ci.moparisthe.best/job/moparisthebest/job/xmpp-proxy/job/master/badge/icon?style=for-the-badge" alt="Build Status"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-AGPLv3-blue?style=for-the-badge" alt="License: AGPLv3"></a>
-  <a href="Cargo.toml"><img src="https://img.shields.io/badge/Rust-2018_edition-orange?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 2018"></a>
+  <a href="Cargo.toml"><img src="https://img.shields.io/badge/rust-%23000000.svg?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"></a>
+  <a href="#build-features"><img src="https://img.shields.io/badge/TLS-rustls%20%2B%20ring-blueviolet?style=for-the-badge" alt="TLS: rustls + ring"></a>
 </p>
 
 **A reverse proxy and outgoing proxy for XMPP servers and clients — handles [STARTTLS], [Direct TLS], [QUIC], [WebSocket C2S], [WebSocket S2S], and [WebTransport] without an XML parser, and enforces stanza size limits.**

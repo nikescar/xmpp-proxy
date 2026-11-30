@@ -9,9 +9,9 @@
 </h1>
 
 <p align="center">
-  <a href="https://ci.moparisthe.best/job/moparisthebest/job/xmpp-proxy/job/master/"><img src="https://ci.moparisthe.best/job/moparisthebest/job/xmpp-proxy/job/master/badge/icon?style=for-the-badge" alt="빌드 상태"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-AGPLv3-blue?style=for-the-badge" alt="라이선스: AGPLv3"></a>
-  <a href="Cargo.toml"><img src="https://img.shields.io/badge/Rust-2018_edition-orange?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 2018"></a>
+  <a href="Cargo.toml"><img src="https://img.shields.io/badge/rust-%23000000.svg?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"></a>
+  <a href="#빌드-기능"><img src="https://img.shields.io/badge/TLS-rustls%20%2B%20ring-blueviolet?style=for-the-badge" alt="TLS: rustls + ring"></a>
 </p>
 
 **XML 파서 없이 [STARTTLS], [Direct TLS], [QUIC], [WebSocket C2S], [WebSocket S2S], [WebTransport]를 지원하고 stanza 크기를 제한하는 XMPP 서버 및 클라이언트용 리버스 프록시 겸 아웃고잉 프록시.**
