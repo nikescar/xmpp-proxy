@@ -28,6 +28,38 @@
 
 ---
 
+## 아키텍처
+
+```mermaid
+flowchart LR
+    subgraph Internet["인터넷"]
+        C[XMPP 클라이언트]
+        RS[원격 XMPP 서버]
+    end
+
+    subgraph xmpp-proxy
+        IN["수신 리스너\n:5222 STARTTLS\n:5223 Direct TLS\n:5269 S2S TLS\n:443/udp QUIC\n:5280 WebSocket\n:443/udp WebTransport"]
+        OUT["아웃고잉 프록시\n(SRV / host-meta / POSH\n조회 + TLS 연결)"]
+    end
+
+    subgraph Prosody ["Prosody (localhost 전용)"]
+        C2S[":15222 C2S"]
+        S2S[":15269 S2S"]
+        POUT[":15270 → 아웃고잉"]
+    end
+
+    C -->|"TLS / QUIC / WS"| IN
+    RS -->|"S2S TLS"| IN
+    IN -->|"일반 TCP\n+ PROXY 프로토콜 v1"| C2S
+    IN -->|"일반 TCP\n+ PROXY 프로토콜 v1"| S2S
+    POUT -->|"일반 TCP"| OUT
+    OUT -->|"TLS (SRV 체인)"| RS
+```
+
+> **PROXY 프로토콜 v1**은 실제 클라이언트 IP를 Prosody에 전달하여 속도 제한과 로깅이 올바르게 동작하도록 합니다. TLS 키는 xmpp-proxy가 보유하며, Prosody는 localhost에서 평문으로 동작합니다.
+
+---
+
 ## 빠른 설치
 
 ```bash
@@ -213,6 +245,31 @@ cd integration && ./test.sh
 GNU AGPLv3 — 자세한 내용은 [LICENSE.md](LICENSE.md)를 참조하세요.
 
 afl-fuzz 시드를 제공한 [rxml](https://github.com/horazont/rxml)에 감사드립니다.
+
+---
+
+## 프로토콜 명세
+
+| 명세 | 설명 | 사용 용도 |
+|---|---|---|
+| [RFC 6120](https://datatracker.ietf.org/doc/html/rfc6120) | XMPP Core | STARTTLS 협상 (§5), 스트림 프레이밍 |
+| [RFC 7395](https://datatracker.ietf.org/doc/html/rfc7395) | XMPP Subprotocol for WebSocket | WebSocket C2S 전송 |
+| [RFC 7711](https://datatracker.ietf.org/doc/html/rfc7711) | POSH | HTTPS를 통한 S2S 인증서 검증 |
+| [RFC 7301](https://datatracker.ietf.org/doc/html/rfc7301) | TLS ALPN | `xmpp-client` / `xmpp-server` ALPN 토큰 |
+| [RFC 6066](https://datatracker.ietf.org/doc/html/rfc6066) | TLS 확장 | SNI 기반 라우팅 |
+| [RFC 6101](https://datatracker.ietf.org/doc/html/rfc6101) | SSL 3.0 | TLS 버전 금지 목록에서 참조 |
+| [RFC 6176](https://datatracker.ietf.org/doc/html/rfc6176) | SSL 2.0 사용 금지 | TLS 버전 금지 목록에서 참조 |
+| [RFC 9000](https://datatracker.ietf.org/doc/html/rfc9000) | QUIC Transport | QUIC 기능 |
+| [RFC 9001](https://datatracker.ietf.org/doc/html/rfc9001) | TLS를 사용한 QUIC 보안 | QUIC 기능 |
+| [RFC 9114](https://datatracker.ietf.org/doc/html/rfc9114) | HTTP/3 | QUIC 위의 WebTransport |
+| [RFC 2782](https://datatracker.ietf.org/doc/html/rfc2782) | DNS SRV 레코드 | 아웃고잉 서버 탐색 |
+| [XEP-0368](https://xmpp.org/extensions/xep-0368.html) | XMPP용 Direct TLS 연결 | Direct TLS (포트 5223) |
+| [XEP-0156](https://xmpp.org/extensions/xep-0156.html) | 대체 XMPP 연결 방법 탐색 (host-meta) | 아웃고잉 연결 탐색 |
+| [host-meta-2](https://xmpp.org/extensions/inbox/host-meta-2.html) | 대체 XMPP 연결 방법 탐색 (host-meta-2) | 아웃고잉 연결 탐색 |
+| [XEP-0467](https://xmpp.org/extensions/xep-0467.html) | XMPP용 QUIC | QUIC 전송 |
+| [XEP-0468](https://xmpp.org/extensions/xep-0468.html) | WebSocket S2S | WebSocket 서버 간 전송 |
+| [HAProxy PROXY Protocol v1](https://www.haproxy.org/download/1.8/doc/proxy-protocol.txt) | PROXY 프로토콜 | Prosody로 실제 클라이언트 IP 전달 |
+| [W3C WebTransport](https://www.w3.org/TR/webtransport/) | WebTransport API | WebTransport 전송 |
 
 ---
 

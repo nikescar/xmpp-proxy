@@ -28,6 +28,38 @@
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Internet
+        C[XMPP Client]
+        RS[Remote XMPP Server]
+    end
+
+    subgraph xmpp-proxy
+        IN["Incoming listener\n:5222 STARTTLS\n:5223 Direct TLS\n:5269 S2S TLS\n:443/udp QUIC\n:5280 WebSocket\n:443/udp WebTransport"]
+        OUT["Outgoing proxy\n(SRV / host-meta / POSH\nlookup + TLS connect)"]
+    end
+
+    subgraph Prosody ["Prosody (localhost only)"]
+        C2S[":15222 C2S"]
+        S2S[":15269 S2S"]
+        POUT[":15270 → outgoing"]
+    end
+
+    C -->|"TLS / QUIC / WS"| IN
+    RS -->|"S2S TLS"| IN
+    IN -->|"plain TCP\n+ PROXY protocol v1"| C2S
+    IN -->|"plain TCP\n+ PROXY protocol v1"| S2S
+    POUT -->|"plain TCP"| OUT
+    OUT -->|"TLS (SRV chain)"| RS
+```
+
+> **PROXY protocol v1** carries the real client IP to Prosody so rate limiting and logging work correctly. xmpp-proxy holds all TLS keys; Prosody operates in plaintext on localhost.
+
+---
+
 ## Quick Install
 
 ```bash
@@ -213,6 +245,31 @@ Submit changes as a PR on [GitHub](https://github.com/moparisthebest/xmpp-proxy)
 GNU AGPLv3 — see [LICENSE.md](LICENSE.md) for details.
 
 Thanks to [rxml](https://github.com/horazont/rxml) for providing afl-fuzz seeds.
+
+---
+
+## Protocol Specifications
+
+| Specification | Description | Used for |
+|---|---|---|
+| [RFC 6120](https://datatracker.ietf.org/doc/html/rfc6120) | XMPP Core | STARTTLS negotiation (§5), stream framing |
+| [RFC 7395](https://datatracker.ietf.org/doc/html/rfc7395) | XMPP Subprotocol for WebSocket | WebSocket C2S transport |
+| [RFC 7711](https://datatracker.ietf.org/doc/html/rfc7711) | POSH | S2S certificate verification via HTTPS |
+| [RFC 7301](https://datatracker.ietf.org/doc/html/rfc7301) | TLS ALPN | `xmpp-client` / `xmpp-server` ALPN tokens |
+| [RFC 6066](https://datatracker.ietf.org/doc/html/rfc6066) | TLS Extensions | SNI-based routing |
+| [RFC 6101](https://datatracker.ietf.org/doc/html/rfc6101) | SSL 3.0 | Referenced in TLS version prohibition |
+| [RFC 6176](https://datatracker.ietf.org/doc/html/rfc6176) | Prohibiting SSL 2.0 | Referenced in TLS version prohibition |
+| [RFC 9000](https://datatracker.ietf.org/doc/html/rfc9000) | QUIC Transport | QUIC feature |
+| [RFC 9001](https://datatracker.ietf.org/doc/html/rfc9001) | Using TLS to Secure QUIC | QUIC feature |
+| [RFC 9114](https://datatracker.ietf.org/doc/html/rfc9114) | HTTP/3 | WebTransport over QUIC |
+| [RFC 2782](https://datatracker.ietf.org/doc/html/rfc2782) | DNS SRV Records | Outgoing server discovery |
+| [XEP-0368](https://xmpp.org/extensions/xep-0368.html) | Direct TLS connections for XMPP | Direct TLS (port 5223) |
+| [XEP-0156](https://xmpp.org/extensions/xep-0156.html) | Discovering Alternative XMPP Connection Methods (host-meta) | Outgoing connection discovery |
+| [host-meta-2](https://xmpp.org/extensions/inbox/host-meta-2.html) | Discovering Alternative XMPP Connection Methods (host-meta-2) | Outgoing connection discovery |
+| [XEP-0467](https://xmpp.org/extensions/xep-0467.html) | QUIC for XMPP | QUIC transport |
+| [XEP-0468](https://xmpp.org/extensions/xep-0468.html) | WebSocket S2S | WebSocket server-to-server transport |
+| [HAProxy PROXY Protocol v1](https://www.haproxy.org/download/1.8/doc/proxy-protocol.txt) | PROXY Protocol | Real client IP passthrough to Prosody |
+| [W3C WebTransport](https://www.w3.org/TR/webtransport/) | WebTransport API | WebTransport transport |
 
 ---
 
